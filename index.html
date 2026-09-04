@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Attendance Management System</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+            --bg: #f3f4f6;
+            --card-bg: #ffffff;
+            --text: #1f2937;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .hidden { display: none !important; }
+
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 10px;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            border: none;
+            background: #e5e7eb;
+            color: var(--text);
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        button.btn {
+            width: 100%;
+            padding: 10px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button.btn:hover { background: var(--primary-hover); }
+
+        .btn-danger { background: var(--danger) !important; }
+        .btn-danger:hover { background: var(--danger-hover) !important; }
+
+        .btn-sm {
+            padding: 5px 10px !important;
+            font-size: 12px !important;
+            width: auto !important;
+            margin-top: 0 !important;
+        }
+
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            text-align: center;
+        }
+
+        .card h3 { font-size: 24px; color: var(--primary); }
+        .card p { font-size: 14px; color: #6b7280; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            border: 1px solid #e5e7eb;
+            padding: 10px;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th { background-color: #f9fafb; }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            background: #dcfce7;
+            color: #166534;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .code-box {
+            background: #e0e7ff;
+            color: #3730a3;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 22px;
+            font-weight: bold;
+            text-align: center;
+            margin: 15px 0;
+            letter-spacing: 2px;
+        }
+
+        .alert {
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+        .alert-error { background: #fee2e2; color: #991b1b; }
+        .alert-success { background: #d1fae5; color: #065f46; }
+
+        .admin-section {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            margin-top: 20px;
+        }
+        
+        .scrollable-table {
+            max-height: 250px;
+            overflow-y: auto;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="nav-tabs">
+        <button id="btnTabStudent" class="tab-btn active" onclick="switchTab('student')">Student Portal</button>
+        <button id="btnTabAdmin" class="tab-btn" onclick="switchTab('admin')">Admin Login</button>
+    </div>
+
+    <div id="studentView">
+        <h2>Mark Attendance</h2>
+        <div id="studentMsg"></div>
+        <form id="attendanceForm">
+            <div class="form-group">
+                <label>Daily Attendance Code</label>
+                <input type="text" id="stuCode" placeholder="Enter Today's Code" required autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label>Select Your Name & Roll No.</label>
+                <select id="stuSelect" required>
+                    <option value="">-- Choose Your Name --</option>
+                </select>
+            </div>
+            <button type="submit" id="submitBtn" class="btn">Submit Attendance</button>
+        </form>
+    </div>
+
+    <div id="adminLoginView" class="hidden">
+        <h2>Admin Login</h2>
+        <div id="loginMsg"></div>
+        <form id="loginForm">
+            <div class="form-group">
+                <label>Admin ID / Code</label>
+                <input type="text" id="adminId" placeholder="Enter 5134" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="adminPass" placeholder="Enter Password" required>
+            </div>
+            <button type="submit" class="btn">Login</button>
+        </form>
+    </div>
+
+    <div id="adminDashboardView" class="hidden">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h2>Admin Panel</h2>
+            <button class="btn btn-danger" style="width: auto;" onclick="logoutAdmin()">Logout</button>
+        </div>
+
+        <div id="adminActionMsg"></div>
+
+        <div class="admin-section">
+            <h3>Generate Today's Code</h3>
+            <button class="btn" onclick="generateCode()">Generate New Code</button>
+            <div id="activeCodeDisplay" class="code-box">Loading...</div>
+        </div>
+
+        <div class="admin-section">
+            <h3>Add New Student</h3>
+            <div style="display: flex; gap: 10px; margin-top: 10px;">
+                <input type="text" id="newRoll" placeholder="Roll Number (e.g. 206)">
+                <input type="text" id="newName" placeholder="Student Name">
+                <button class="btn" style="margin: 0; width: 40%;" onclick="addNewStudent()">Add Student</button>
+            </div>
+        </div>
+
+        <div class="admin-section">
+            <h3>Manage Student List</h3>
+            <div class="scrollable-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Roll No</th>
+                            <th>Student Name</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="manageStudentTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <h3 style="margin-top: 25px;">Dashboard Stats</h3>
+        <div class="dashboard-cards">
+            <div class="card">
+                <h3 id="statTotal">0</h3>
+                <p>Total Class Strength</p>
+            </div>
+            <div class="card">
+                <h3 id="statToday">0</h3>
+                <p>Present Today</p>
+            </div>
+            <div class="card">
+                <h3 id="statPercent">0%</h3>
+                <p>Attendance Rate Today</p>
+            </div>
+        </div>
+
+        <h3>Attendance Records Log</h3>
+        <div style="display: flex; gap: 10px; margin: 15px 0;">
+            <input type="date" id="filterDate" onchange="renderRecords()">
+            <input type="text" id="filterSearch" placeholder="Search by Name, Roll No..." oninput="renderRecords()">
+        </div>
+
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Roll No</th>
+                        <th>Name</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="recordsTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    const ADMIN_ID = "5134";
+    const ADMIN_PASS = "admin123";
+
+    const INITIAL_STUDENTS = [
+        { roll: "143", name: "REHAN FAZAL" },
+        { roll: "144", name: "RESHMI SINHA" },
+        { roll: "145", name: "RIMJHIM SINGH" },
+        { roll: "146", name: "RISHU KUMAR" },
+        { roll: "147", name: "RITIKA SINGH" },
+        { roll: "148", name: "RIYA PAL" },
+        { roll: "149", name: "ROSHAN SINGH" },
+        { roll: "150", name: "RUCHI RAI" },
+        { roll: "151", name: "RUMA PRATAP VERMA" },
+        { roll: "152", name: "SACHIN GUPTA" },
+        { roll: "153", name: "SACHIN KUMAR SINGH" },
+        { roll: "154", name: "SACHIN RAI" },
+        { roll: "155", name: "SAHIL KAUSHAL" },
+        { roll: "156", name: "SAHIL KUMAR CHATURVEDI" },
+        { roll: "157", name: "SALEEM ANSARI" },
+        { roll: "158", name: "SANDEEP GUPTA" },
+        { roll: "159", name: "SANDEEP GUPTA" },
+        { roll: "160", name: "SANDEEP SINGH" },
+        { roll: "161", name: "SANGEETA SINGH" },
+        { roll: "162", name: "SANJEEV PRAKASH SHARMA" },
+        { roll: "163", name: "SATYAM KUMAR" },
+        { roll: "164", name: "SATYAM PANDEY" },
+        { roll: "165", name: "SHAMBHAVI TRIPATHI" },
+        { roll: "166", name: "SHIKHA YADAV" },
+        { roll: "167", name: "SHIVAM JAISWAL" },
+        { roll: "168", name: "SHIVAM SINGH" },
+        { roll: "169", name: "SHIVAM SINGH" },
+        { roll: "170", name: "SHIVANI YADAV" },
+        { roll: "171", name: "SHIVANSH TIWARI" },
+        { roll: "172", name: "SHIVSHYAM YADAV" },
+        { roll: "173", name: "SHOAIB AKHTAR" },
+        { roll: "174", name: "SHREYA GUPTA" },
+        { roll: "175", name: "SHREYA MAURYA" },
+        { roll: "176", name: "SHREYANSH SRIVASTAVA" },
+        { roll: "177", name: "SHUBHAM GUPTA" },
+        { roll: "178", name: "SHUBHAM RAI" },
+        { roll: "179", name: "SHWETA SINGH" },
+        { roll: "180", name: "SIWANI UPADHYAY" },
+        { roll: "181", name: "SMRITI SINGH" },
+        { roll: "182", name: "SONY JAISWAL" },
+        { roll: "183", name: "SUDHANSHU KUMAR" },
+        { roll: "184", name: "SUDHANSHU KUMAR" },
+        { roll: "185", name: "SUMIT PANDEY" },
+        { roll: "186", name: "SUNNY SINGH" },
+        { roll: "187", name: "SURYANSH BHATT" },
+        { roll: "188", name: "SWARIT KUMAR" },
+        { roll: "189", name: "SWETA KUMARI" },
+        { roll: "190", name: "TUSHAR GOUR" },
+        { roll: "191", name: "UJJAWAL SAHANI" },
+        { roll: "192", name: "UPENDRA SAHANI" },
+        { roll: "193", name: "UTKARSH SHUKLA" },
+        { roll: "194", name: "UTKARSH SINGH" },
+        { roll: "195", name: "VARTIKA SINGH" },
+        { roll: "196", name: "VIDHYA BHUSHAN SINGH" },
+        { roll: "197", name: "VIDYA SAHANI" },
+        { roll: "198", name: "VIKASH MISHRA" },
+        { roll: "199", name: "VINIT NISHAD" },
+        { roll: "200", name: "VIRAT SINGH" },
+        { roll: "201", name: "VISHAL KUMAR" },
+        { roll: "202", name: "YASH TIWARI" },
+        { roll: "203", name: "YASMEEN KHATOON" },
+        { roll: "204", name: "ANURAG TRIPATHI" },
+        { roll: "205", name: "NISHA YADAV" }
+    ];
+
+    function getTodayDate() {
+        const today = new Date();
+        return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    }
+
+    function showMsg(elementId, text, type) {
+        const el = document.getElementById(elementId);
+        if (el) {
+            el.innerHTML = `<div class="alert alert-${type}">${text}</div>`;
+            setTimeout(() => el.innerHTML = '', 4000);
+        }
+    }
+
+    function getLocalData() {
+        let studentList = JSON.parse(localStorage.getItem('sys_students'));
+        if (!studentList) {
+            studentList = INITIAL_STUDENTS;
+            localStorage.setItem('sys_students', JSON.stringify(studentList));
+        }
+        let activeCode = JSON.parse(localStorage.getItem('sys_activeCode')) || null;
+        let records = JSON.parse(localStorage.getItem('sys_records')) || [];
+        return { activeCode, records, studentList };
+    }
+
+    function switchTab(tab) {
+        document.getElementById('studentView').classList.add('hidden');
+        document.getElementById('adminLoginView').classList.add('hidden');
+        document.getElementById('adminDashboardView').classList.add('hidden');
+        
+        document.getElementById('btnTabStudent').classList.remove('active');
+        document.getElementById('btnTabAdmin').classList.remove('active');
+
+        if (tab === 'student') {
+            document.getElementById('btnTabStudent').classList.add('active');
+            document.getElementById('studentView').classList.remove('hidden');
+            refreshUI();
+        } else if (tab === 'admin') {
+            document.getElementById('btnTabAdmin').classList.add('active');
+            if (sessionStorage.getItem('isAdminLoggedIn') === 'true') {
+                document.getElementById('adminDashboardView').classList.remove('hidden');
+            } else {
+                document.getElementById('adminLoginView').classList.remove('hidden');
+            }
+            refreshUI();
+        }
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const id = document.getElementById('adminId').value.trim();
+        const pass = document.getElementById('adminPass').value.trim();
+
+        if (id === ADMIN_ID && pass === ADMIN_PASS) {
+            sessionStorage.setItem('isAdminLoggedIn', 'true');
+            document.getElementById('loginForm').reset();
+            switchTab('admin');
+        } else {
+            showMsg('loginMsg', 'Invalid Admin ID or Password!', 'error');
+        }
+    });
+
+    function logoutAdmin() {
+        sessionStorage.removeItem('isAdminLoggedIn');
+        switchTab('admin');
+    }
+
+    function populateDropdown(students) {
+        const selectEl = document.getElementById('stuSelect');
+        selectEl.innerHTML = '<option value="">-- Choose Your Name --</option>';
+        students.forEach(s => {
+            const opt = document.createElement('option');
+            opt.value = JSON.stringify(s);
+            opt.innerText = `[Roll ${s.roll}] - ${s.name}`;
+            selectEl.appendChild(opt);
+        });
+    }
+
+    function renderManageStudentTable(students) {
+        const tbody = document.getElementById('manageStudentTableBody');
+        tbody.innerHTML = '';
+        students.forEach(s => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${s.roll}</td>
+                <td>${s.name}</td>
+                <td><button class="btn btn-danger btn-sm" onclick="deleteStudent('${s.roll}')">Delete</button></td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function addNewStudent() {
+        const roll = document.getElementById('newRoll').value.trim();
+        const name = document.getElementById('newName').value.trim().toUpperCase();
+
+        if (!roll || !name) {
+            showMsg('adminActionMsg', 'Please enter Roll Number and Name!', 'error');
+            return;
+        }
+
+        const data = getLocalData();
+        const exists = data.studentList.some(s => s.roll === roll);
+        if (exists) {
+            showMsg('adminActionMsg', 'Student with this Roll Number already exists!', 'error');
+            return;
+        }
+
+        data.studentList.push({ roll, name });
+        localStorage.setItem('sys_students', JSON.stringify(data.studentList));
+
+        document.getElementById('newRoll').value = '';
+        document.getElementById('newName').value = '';
+        showMsg('adminActionMsg', `Student ${name} added successfully!`, 'success');
+        refreshUI();
+    }
+
+    function deleteStudent(roll) {
+        if (!confirm(`Are you sure you want to delete Roll No ${roll}?`)) return;
+
+        const data = getLocalData();
+        data.studentList = data.studentList.filter(s => s.roll !== roll);
+        localStorage.setItem('sys_students', JSON.stringify(data.studentList));
+
+        showMsg('adminActionMsg', `Roll No ${roll} removed successfully!`, 'success');
+        refreshUI();
+    }
+
+    function generateCode() {
+        const newCode = Math.floor(100000 + Math.random() * 900000).toString();
+        const today = getTodayDate();
+        
+        const activeCodeObj = { code: newCode, date: today };
+        localStorage.setItem('sys_activeCode', JSON.stringify(activeCodeObj));
+
+        displayActiveCode(activeCodeObj);
+        showMsg('adminActionMsg', 'New Code Generated Successfully!', 'success');
+    }
+
+    function displayActiveCode(activeData) {
+        const display = document.getElementById('activeCodeDisplay');
+        const today = getTodayDate();
+
+        if (activeData && activeData.date === today) {
+            display.innerText = `Today's Code: ${activeData.code}`;
+        } else {
+            display.innerText = "No Active Code Generated Today";
+        }
+    }
+
+    document.getElementById('attendanceForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const codeInput = document.getElementById('stuCode').value.trim();
+        const selectedVal = document.getElementById('stuSelect').value;
+        const today = getTodayDate();
+
+        if (!selectedVal) {
+            showMsg('studentMsg', 'Please select your name!', 'error');
+            return;
+        }
+
+        const studentObj = JSON.parse(selectedVal);
+        const data = getLocalData();
+
+        if (!data.activeCode || data.activeCode.date !== today || data.activeCode.code !== codeInput) {
+            showMsg('studentMsg', 'Invalid or Expired Code!', 'error');
+            return;
+        }
+
+        const exists = data.records.some(r => r.roll === studentObj.roll && r.date === today);
+        if (exists) {
+            showMsg('studentMsg', 'Attendance already marked for today!', 'error');
+            return;
+        }
+
+        data.records.push({ date: today, roll: studentObj.roll, name: studentObj.name, status: 'Present' });
+        localStorage.setItem('sys_records', JSON.stringify(data.records));
+
+        showMsg('studentMsg', `Attendance marked for ${studentObj.name}!`, 'success');
+        document.getElementById('attendanceForm').reset();
+        refreshUI();
+    });
+
+    function refreshUI() {
+        const data = getLocalData();
+        populateDropdown(data.studentList);
+        renderManageStudentTable(data.studentList);
+        displayActiveCode(data.activeCode);
+        renderRecords(data.records, data.studentList);
+    }
+
+    function renderRecords(recordsList, studentList) {
+        if (!recordsList) {
+            const data = getLocalData();
+            recordsList = data.records;
+            studentList = data.studentList;
+        }
+
+        const dateFilter = document.getElementById('filterDate').value;
+        const searchFilter = document.getElementById('filterSearch').value.toLowerCase();
+        const tbody = document.getElementById('recordsTableBody');
+        tbody.innerHTML = '';
+
+        let filtered = recordsList;
+
+        if (dateFilter) {
+            filtered = filtered.filter(r => r.date === dateFilter);
+        }
+
+        if (searchFilter) {
+            filtered = filtered.filter(r => 
+                r.name.toLowerCase().includes(searchFilter) || 
+                r.roll.toLowerCase().includes(searchFilter)
+            );
+        }
+
+        filtered.forEach(r => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${r.date}</td>
+                <td>${r.roll}</td>
+                <td>${r.name}</td>
+                <td><span class="badge">${r.status}</span></td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        const today = getTodayDate();
+        const totalStudentsCount = studentList ? studentList.length : 0;
+        const todayCount = recordsList.filter(r => r.date === today).length;
+
+        document.getElementById('statTotal').innerText = totalStudentsCount;
+        document.getElementById('statToday').innerText = todayCount;
+
+        const percentage = totalStudentsCount > 0 ? Math.min(Math.round((todayCount / totalStudentsCount) * 100), 100) : 0;
+        document.getElementById('statPercent').innerText = `${percentage}%`;
+    }
+
+    // Initial Load
+    refreshUI();
+</script>
+</body>
+</html>
